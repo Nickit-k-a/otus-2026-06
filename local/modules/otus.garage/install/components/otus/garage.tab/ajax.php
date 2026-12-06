@@ -10,7 +10,8 @@
  *      Используется при первой ленивой загрузке вкладки и при OtusGarage.reloadTab()
  *      после успешного добавления машины.
  *
- * POST action=add + ENTITY_ID/ENTITY_TYPE_ID/CAR_BRAND/CAR_MODEL/CAR_PLATE_NUMBER/CAR_YEAR/sessid
+ * POST action=add + ENTITY_ID/ENTITY_TYPE_ID/CAR_BRAND/CAR_MODEL/CAR_PLATE_NUMBER/CAR_YEAR/
+ *      CAR_COLOR/CAR_MILEAGE/sessid
  *      — добавляет автомобиль через GarageTable::addCar() и отдаёт JSON вида
  *      {"success": bool, "errors": string[]}. Именно такой формат разбирает
  *      OtusGarage.showAddPopup в шаблоне компонента — HTML здесь отдавать нельзя.
@@ -65,6 +66,8 @@ if ($action === 'add' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             'CAR_MODEL' => $_POST['CAR_MODEL'] ?? '',
             'CAR_PLATE_NUMBER' => $_POST['CAR_PLATE_NUMBER'] ?? '',
             'CAR_YEAR' => $_POST['CAR_YEAR'] ?? '',
+            'CAR_COLOR' => $_POST['CAR_COLOR'] ?? '',
+            'CAR_MILEAGE' => $_POST['CAR_MILEAGE'] ?? '',
         ]);
 
         if (!$addResult->isSuccess()) {
