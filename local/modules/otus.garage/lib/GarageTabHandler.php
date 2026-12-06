@@ -15,8 +15,9 @@ Loc::loadMessages(Application::getDocumentRoot() . '/local/modules/otus.garage/m
  * Class GarageTabHandler
  *
  * Обработчик события модуля crm "onEntityDetailsTabsInitialized". Добавляет в карточку
- * любой сущности CRM (сделка, лид, контакт, компания) вкладку "Гараж", содержимое которой
- * подгружается лениво (по клику на вкладку) через собственный ajax.php компонента.
+ * CRM-сущности "Контакт" (клиенты) вкладку "Гараж", содержимое которой подгружается
+ * лениво (по клику на вкладку) через собственный ajax.php компонента. На карточках
+ * остальных сущностей CRM (лид, сделка, компания и т.п.) вкладка не показывается.
  *
  * Регистрируется и снимается "статически" через EventManager::registerEventHandler() /
  * unRegisterEventHandler() в install/index.php модуля otus.garage, поэтому вкладка
@@ -49,6 +50,16 @@ class GarageTabHandler
 
         $entityId = (int)$event->getParameter('entityID');
         $entityTypeId = (int)$event->getParameter('entityTypeID');
+
+        // Вкладка "Гараж" предназначена только для клиентов CRM — карточек Контактов.
+        if (!Loader::includeModule('crm') || $entityTypeId !== \CCrmOwnerType::Contact) {
+            return new EventResult(EventResult::SUCCESS, ['tabs' => $tabs]);
+        }
+
+        // Группы из GarageAccess::HIDDEN_TAB_GROUP_IDS видят контакт без вкладки "Гараж".
+        if (!GarageAccess::canSeeGarageTab()) {
+            return new EventResult(EventResult::SUCCESS, ['tabs' => $tabs]);
+        }
 
         $tabs[] = [
             'id' => self::TAB_ID,
